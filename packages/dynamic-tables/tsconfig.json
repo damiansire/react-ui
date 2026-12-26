@@ -2,7 +2,6 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "declaration": true,
-    "declarationDir": "types",
     "emitDeclarationOnly": true,
     "jsx": "react",
     "module": "ESNext",
