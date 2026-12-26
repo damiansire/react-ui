@@ -1,3 +1,4 @@
+import { dirname, join } from "node:path";
 import resolve from "@rollup/plugin-node-resolve";
 import commonjs from "@rollup/plugin-commonjs";
 import typescript from "@rollup/plugin-typescript";
@@ -20,29 +21,29 @@ const external = (id) =>
   id === "@tanstack/react-virtual" ||
   id.startsWith("@tanstack/react-virtual/");
 
+// One build per format, not one build with two outputs: the declarations go next
+// to each bundle, and @rollup/plugin-typescript 12 rejects a `declarationDir`
+// outside the directory of the output.
+const library = (file, format) => ({
+  input: "src/index.ts",
+  external,
+  output: { file, format },
+  plugins: [
+    resolve(),
+    commonjs(),
+    typescript({
+      tsconfig: "./tsconfig.json",
+      declarationDir: join(dirname(file), "types"),
+    }),
+    postcss({
+      plugins: [],
+    }),
+  ],
+});
+
 export default [
-  {
-    input: "src/index.ts",
-    external,
-    output: [
-      {
-        file: packageJson.main,
-        format: "cjs",
-      },
-      {
-        file: packageJson.module,
-        format: "esm",
-      },
-    ],
-    plugins: [
-      resolve(),
-      commonjs(),
-      typescript({ tsconfig: "./tsconfig.json" }),
-      postcss({
-        plugins: [],
-      }),
-    ],
-  },
+  library(packageJson.main, "cjs"),
+  library(packageJson.module, "esm"),
   {
     input: "dist/esm/types/index.d.ts",
     output: [{ file: "dist/index.d.ts", format: "esm" }],

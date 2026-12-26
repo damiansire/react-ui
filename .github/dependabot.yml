@@ -56,10 +56,10 @@ updates:
           - minor
           - patch
     ignore:
-      # rollup-plugin-dts 5 accepts typescript ^4.1 || ^5.0, so `npm ci` fails
-      # with a newer major. Remove this once the installed version accepts it:
-      #   npm view rollup-plugin-dts peerDependencies.typescript
-      - dependency-name: typescript
+      # rollup-plugin-dts 6 accepts rollup ^3 || ^4, so npm cannot install it
+      # with 5. Remove this once a version accepts it:
+      #   npm view rollup-plugin-dts peerDependencies.rollup
+      - dependency-name: rollup
         update-types:
           - version-update:semver-major
       # `peerDependencies` here and @testing-library/react 14 say react ^18, so
