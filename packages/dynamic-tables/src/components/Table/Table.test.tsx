@@ -165,6 +165,25 @@ describe("Table - interacción", () => {
     expect(nameCell).not.toHaveClass("selected");
   });
 
+  it("ArrowLeft mueve a la columna anterior y desde la primera va a la última", () => {
+    const { container } = render(<Table headers={headers} rows={rows} />);
+    const table = container.querySelector("table") as HTMLTableElement;
+    const nameCell = screen
+      .getByText("Alice")
+      .closest("td") as HTMLTableCellElement;
+    const amountCell = screen
+      .getByText("10")
+      .closest("td") as HTMLTableCellElement;
+
+    fireEvent.click(amountCell);
+    fireEvent.keyDown(table, { key: "ArrowLeft" });
+    expect(nameCell).toHaveClass("selected");
+
+    fireEvent.keyDown(table, { key: "ArrowLeft" });
+    expect(amountCell).toHaveClass("selected");
+    expect(nameCell).not.toHaveClass("selected");
+  });
+
   it("ignora teclas de control (no abre el editor con Escape)", () => {
     const { container } = render(<Table headers={headers} rows={rows} />);
     const table = container.querySelector("table") as HTMLTableElement;
