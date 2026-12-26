@@ -46,7 +46,7 @@
     "@types/jest-axe": "^3.5.9",
     "@types/react": "^18.2.15",
     "@vitest/coverage-v8": "^4.1.12",
-    "jest-axe": "^10.0.0",
+    "jest-axe": "^11.0.0",
     "jsdom": "^24.1.1",
     "postcss": "^8.4.26",
     "react": "^18.2.0",
