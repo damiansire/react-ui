@@ -41,7 +41,7 @@
     "@storybook/addon-onboarding": "^10.6.11",
     "@storybook/react-vite": "^10.6.11",
     "@testing-library/jest-dom": "^6.4.8",
-    "@testing-library/react": "^14.3.1",
+    "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.4.3",
     "@types/jest-axe": "^3.5.9",
     "@types/react": "^18.2.15",
