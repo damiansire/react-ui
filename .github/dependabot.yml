@@ -1,0 +1,87 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Majors come one per pull request, so the default of 5 would let a few
+    # pending ones block every other update.
+    open-pull-requests-limit: 10
+    # The package here is published. This leaves the ranges in `dependencies` and
+    # `peerDependencies` alone unless a new version falls outside them, so a
+    # routine update does not change what users install.
+    versioning-strategy: increase-if-necessary
+    groups:
+      # Every Storybook package asks for the exact version of the others.
+      storybook:
+        patterns:
+          - storybook
+          - '@storybook/*'
+      # Each vitest package pins the exact version of the others as a peer.
+      vitest:
+        patterns:
+          - vitest
+          - '@vitest/*'
+      # The plugins declare which majors of rollup they accept. These build the
+      # published files: compare `dist/` before and after.
+      rollup:
+        patterns:
+          - rollup
+          - rollup-plugin-*
+          - '@rollup/*'
+      # Without the majors: supporting a new React is a decision about
+      # `peerDependencies` (see `ignore`).
+      react:
+        patterns:
+          - react
+          - react-dom
+          - '@types/react'
+          - '@types/react-dom'
+      # Without majors: one that cannot go in yet would hold back the rest.
+      # `patterns` is needed: Dependabot puts a group without it ahead of the
+      # wildcards above, and this one would take their packages.
+      dev-dependencies:
+        dependency-type: development
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+      security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # rollup-plugin-dts 5 accepts typescript ^4.1 || ^5.0, so `npm ci` fails
+      # with a newer major. Remove this once the installed version accepts it:
+      #   npm view rollup-plugin-dts peerDependencies.typescript
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+      # `peerDependencies` here and @testing-library/react 14 say react ^18, so
+      # `npm ci` fails with 19. Remove these when the package supports it.
+      - dependency-name: react
+        update-types:
+          - version-update:semver-major
+      - dependency-name: react-dom
+        update-types:
+          - version-update:semver-major
+      - dependency-name: '@types/react'
+        update-types:
+          - version-update:semver-major
+      - dependency-name: '@types/react-dom'
+        update-types:
+          - version-update:semver-major
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - '*'
