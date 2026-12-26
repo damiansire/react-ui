@@ -7,24 +7,31 @@ on:
     branches: [main]
 
 jobs:
-  build-and-test:
+  test:
+    name: test (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
+    strategy:
+      # A failure on one version should not hide the result of the other.
+      fail-fast: false
+      matrix:
+        # The two LTS lines of Node that still get security fixes.
+        node: [22, 24]
     steps:
       - uses: actions/checkout@v4
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: ${{ matrix.node }}
           cache: npm
 
       - name: Install dependencies
-        # `npm ci`, no `npm install`: instala EXACTAMENTE el arbol del lockfile,
-        # con integrity check y sin poder mutarlo. El workaround anterior
-        # (borrar el lockfile por npm/cli#4828) ya no aplica: ese bug esta
-        # arreglado desde npm 10.4 (Node 20 trae npm 10.x) y el lockfile
-        # commiteado ya incluye las variantes por plataforma de rollup,
-        # @rollup/rollup-linux-x64-gnu entre ellas.
+        # `npm ci`, not `npm install`: it installs EXACTLY the tree in the
+        # lockfile, with an integrity check and without changing it. The old
+        # workaround (deleting the lockfile because of npm/cli#4828) no longer
+        # applies: npm fixed that bug in 10.4, Node 22 and 24 bring a newer npm,
+        # and the committed lockfile has the platform variants of rollup,
+        # @rollup/rollup-linux-x64-gnu among them.
         run: npm ci
 
       # Build primero: los type-tests, la resolución del .d.ts y el presupuesto
@@ -47,3 +54,16 @@ jobs:
       # Table.a11y.test.tsx (axe-core) dentro de la suite de arriba.
       - name: Build Storybook (compila stories; no gatea a11y)
         run: npm run -w react-dynamic-tables build-storybook
+
+  # The rules of main require a check with this exact name, and a matrix names
+  # its checks after each version. `always()` is needed: without it this job is
+  # skipped when a test fails, and GitHub counts a skipped check as passed.
+  build-and-test:
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every Node version to pass
+        env:
+          RESULT: ${{ needs.test.result }}
+        run: test "$RESULT" = "success"
