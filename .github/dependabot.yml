@@ -62,6 +62,13 @@ updates:
       - dependency-name: rollup
         update-types:
           - version-update:semver-major
+      # @rollup/plugin-typescript needs the compiler API that typescript 7 dropped,
+      # so the build fails. Its peer range (>=3.7.0) does not say so. Remove this
+      # once a release of the plugin supports 7:
+      #   https://github.com/rollup/plugins/issues/2016
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
       # `peerDependencies` here and @testing-library/react 14 say react ^18, so
       # `npm ci` fails with 19. Remove these when the package supports it.
       - dependency-name: react
