@@ -1,5 +1,5 @@
 import React from "react";
-import { Meta, StoryFn } from "@storybook/react";
+import type { Meta, StoryFn } from "@storybook/react-vite";
 import Table from "./Table";
 
 // You can learn about this: https://storybook.js.org/docs/react/writing-stories/introduction

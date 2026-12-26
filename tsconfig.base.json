@@ -23,7 +23,7 @@
     "forceConsistentCasingInFileNames": true,
     "esModuleInterop": true,
     // skipLibCheck sigue en true: apagarlo hoy typechequea los .d.ts de todo el
-    // toolchain de Storybook 7, que está fuera de nuestro control. Candidato a
+    // toolchain de Storybook, que está fuera de nuestro control. Candidato a
     // pasar a false cuando se actualice el toolchain.
     "skipLibCheck": true
   }

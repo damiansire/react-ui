@@ -5,6 +5,9 @@ node_modules/
 dist/
 build/
 storybook-static/
+# Every Storybook build writes it. Untracked, it could end up in the
+# "Version Packages" pull request.
+packages/dynamic-tables/.storybook/storybook.lock
 .turbo/
 
 # Empaquetado npm
