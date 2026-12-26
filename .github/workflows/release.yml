@@ -3,8 +3,9 @@ name: Release
 # Opens a "Version Packages" PR when changesets are present, and publishes the
 # changed packages to npm once that PR is merged.
 #
-# Requires a repo secret `NPM_TOKEN` — a classic npm Automation token (bypasses
-# 2FA in CI; granular tokens tend to bounce with E403).
+# Requires a repo secret `NPM_TOKEN`: a granular npm token that can write this
+# package, with "Bypass 2FA" on. npm revoked the classic tokens in December
+# 2025, and a granular one with write access lasts 90 days at most.
 
 on:
   push:
@@ -51,10 +52,12 @@ jobs:
         run: npm run -w react-dynamic-tables build-storybook
 
       - name: Create Release PR or publish
-        uses: changesets/action@v1
+        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
-          version: npm run version-packages
-          publish: npm run release
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          version-script: npm run version-packages
+          publish-script: npm run release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # How the token reaches npm: `registry-url` made setup-node write an
+          # .npmrc that reads this variable. The action does not touch it.
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
