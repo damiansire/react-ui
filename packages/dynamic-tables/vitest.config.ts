@@ -1,8 +1,10 @@
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  esbuild: {
-    jsx: "automatic",
+  // tsconfig.json has `jsx: "react"` for the published build. The tests use the
+  // automatic runtime, so the memoization test can count elements through it.
+  oxc: {
+    jsx: { runtime: "automatic" },
   },
   test: {
     environment: "jsdom",
@@ -31,6 +33,9 @@ export default defineConfig({
       // pero repos top como backstage no gatean cobertura por umbral. remeda sí
       // sostiene un gate de cobertura, y es el precedente que seguimos.
       // Medido 2026-07-27: 98.75 stmts / 91.08 branches / 100 funcs / 98.75 lines.
+      // Vitest 4 counts statements and branches from the AST, so its figures
+      // are lower for the same tests. Measured 2026-12-26: 97.51 stmts /
+      // 88.75 branches / 100 funcs / 98.66 lines.
       thresholds: {
         statements: 95,
         branches: 88,

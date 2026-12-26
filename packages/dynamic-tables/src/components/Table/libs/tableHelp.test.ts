@@ -117,6 +117,16 @@ describe("sortRows", () => {
     expect(sorted.map((r) => r.amount)).toEqual(["9", "20", "100"]);
   });
 
+  it("una fila sin la columna ordena como texto vacío: primera en asc, última en desc", () => {
+    const withMissing: Row[] = [
+      { id: "1", name: "Bruno" },
+      { id: "2" },
+      { id: "3", name: "Ana" },
+    ];
+    expect(sortRows(withMissing, "name", "asc").map((r) => r.id)).toEqual(["2", "3", "1"]);
+    expect(sortRows(withMissing, "name", "desc").map((r) => r.id)).toEqual(["1", "3", "2"]);
+  });
+
   it("desc invierte el orden", () => {
     const sorted = sortRows(rows, "amount", "desc");
     expect(sorted.map((r) => r.amount)).toEqual(["100", "20", "9"]);

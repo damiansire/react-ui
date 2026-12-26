@@ -40,7 +40,11 @@ const measureRender = (element: ReturnType<typeof createElement>): number => {
   return elapsed;
 };
 
-describe("Table - benchmark de render con 10k+ filas (ru-2)", () => {
+// Mounting 10,000 rows takes longer than the default 5 s. Vitest 1 never
+// applied that limit to synchronous tests; Vitest 4 does.
+const BENCHMARK_TIMEOUT_MS = 60_000;
+
+describe("Table - benchmark de render con 10k+ filas (ru-2)", { timeout: BENCHMARK_TIMEOUT_MS }, () => {
   it(`monta ${ROW_COUNT} filas SIN virtualización y lo documenta en consola`, () => {
     const ms = measureRender(
       createElement(Table, { headers, rows: bigRows })
